@@ -8,11 +8,20 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User{
+   id        String   @id   @default(uuid())
+   username  String   @unique
+   password  String
+   website   Website[]
+}
+
 model Website{
-  id     String   @id   @default(uuid())
-  url    String
-  timeAdded  DateTime
-  websiteTrick WebsiteTrick[]
+  id       String   @id   @default(uuid())
+  url      String
+  userId   String
+  timeAdded  DateTime   @default(now())
+  ticks      WebsiteTrick[]
+   user      User      @relation(fields:[userId],references:[id])
 
 }
 
