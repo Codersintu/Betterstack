@@ -3,6 +3,7 @@ import express from "express";
 import { prisma } from "db/client";
 import { UserSchema, websiteSchema } from "./types";
 import jwt from "jsonwebtoken";
+import cors from "cors"
 import dotenv from "dotenv";
 import { authMiddleware } from "./middleware";
 dotenv.config();
@@ -10,16 +11,17 @@ dotenv.config();
 const app=express();
 app.use(express.json());
 
+app.use(cors({
+    origin:"http://localhost:3000"
+}))
+
 app.post("/website",authMiddleware, async(req, res) => {
     const userId=req.userId;
+    console.log(userId)
     if(!userId){
         return res.status(401).json({error: "User not authenticated"});
     }
-   const data=websiteSchema.safeParse(req.body);
-   if(!data.success){
-        return res.status(400).json({error: data.error});
-   }
-   const {url}=data.data;
+   const {url}=req.body;
    const website=await prisma.website.create({
     data: {
         url: url,
@@ -98,6 +100,24 @@ app.post("/user/login", async(req, res) => {
 
     return res.json({user, token});
 });
+
+app.get("/website",authMiddleware,async(req,res)=>{
+    const websites=await prisma.website.findMany({
+        where:{
+            userId:req.userId
+        },
+        include: {
+            ticks:{
+                orderBy: {
+                    id: "desc"
+                },
+            }
+        }
+    })
+    res.json({
+        websites
+    })
+})
 
 app.listen(8000, () => {
     console.log("Server is running on port 8000");

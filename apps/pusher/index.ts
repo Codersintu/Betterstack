@@ -8,13 +8,13 @@ async function main() {
             id:true
         }
     })
-
-    console.log(websites.length);
-
-    await xAddBulk(websites.map(w=>({
+     console.log("website",websites);
+  const resp=  await xAddBulk(websites.map(w=>({
         url:w.url,
         id:w.id
     })))
+
+    console.log("resp",resp)
     
 }
 
